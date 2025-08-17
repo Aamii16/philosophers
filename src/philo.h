@@ -11,18 +11,25 @@
 typedef struct s_philo
 {
     int				t_id;
-	pthread_mutex_t	*forks;
-	int				meal_count;
+	int				meals_eaten;
 	long			last_meal;
+	t_data			*data;
 } 	t_philo;
 
 
 typedef struct s_data
 {
-	pthread_t		*threads;
+	pthread_mutex_t		*forks;
 	int		num_philos;
 	int		time_to_die;
 	int		time_to_eat;
 	int		time_to_sleep;
+	int		num_meals;
 	int		stop;
 }	t_data;
+
+//*******INIT data********/
+
+int ft_atoi(char *str);
+void init_philos(t_philo *philos, t_data *data);
+int	init_data(t_data *data, int ac, char **av);

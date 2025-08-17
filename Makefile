@@ -5,7 +5,7 @@ NAME = philo
 SRC = $(wildcard src/*.c)
 BINDIR = bin
 OBJ = $(patsubst src/%.c, $(BINDIR)/%.o, $(SRC))
-
+DEP = $(wildcard *.h)
 vpath %.c src
 
 all : $(NAME)
@@ -13,7 +13,7 @@ all : $(NAME)
 $(BINDIR):
 	mkdir -p $(BINDIR)
 
-$(BINDIR)/%.o: %.c | $(BINDIR)
+$(BINDIR)/%.o: %.c | $(BINDIR) | $(DEP)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(NAME): $(OBJ) 

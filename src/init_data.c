@@ -1,0 +1,61 @@
+#include "philo.h"
+
+int ft_atoi(char *str)
+{
+	int     i;
+	long    result;
+
+	result = 0;
+	i = 0;
+	while (str[i] >= '0' && str[i] <= '9')
+	{
+		result = result * 10 + (str[i] - '0');
+		i++;
+	}
+	if (str[i] != '\0' || result > INT32_MAX)
+	{
+		write(2, "Error: Invalid input string.\n", 30);
+		return (-1);
+	}
+	return ((int)result);
+}
+
+void init_philos(t_philo *philos, t_data *data)
+{
+	int i;
+
+	i = 0;
+	while (i < data->num_philos)
+	{
+		philos[i].t_id = i + 1;
+		philos[i].meals_eaten = 0;
+		philos[i].last_meal = 0;
+		philos[i].data = data;
+	}
+}
+
+int	init_data(t_data *data, int ac, char **av)
+{
+	int i;
+
+	i = 0;
+	data->num_philos = ft_atoi(av[0]);
+	data->time_to_die = ft_atoi(av[1]);
+	data->time_to_eat = ft_atoi(av[2]);
+	data->time_to_sleep = ft_atoi(av[3]);
+	if (data->num_philos <= 0 || data->time_to_die <= 0 ||
+		data->time_to_eat <= 0 || data->time_to_sleep <= 0)
+		return (0);
+	if (ac == 6)
+		data->num_meals = ft_atoi(av[4]);
+	else
+		data->num_meals = -1;
+	data->stop = 0;
+	data->forks = malloc(sizeof(pthread_mutex_t) * data->num_philos);
+	while (i < data->num_philos)
+	{
+		pthread_mutex_init(&data->forks[data->num_philos - 1], NULL);
+		i++;
+	}
+	return (1);
+}

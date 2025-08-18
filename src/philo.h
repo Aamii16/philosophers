@@ -10,7 +10,7 @@
 
 typedef struct s_philo
 {
-    int				t_id;
+    int				id;
 	int				meals_eaten;
 	long			last_meal;
 	t_data			*data;
@@ -25,8 +25,18 @@ typedef struct s_data
 	int		time_to_eat;
 	int		time_to_sleep;
 	int		num_meals;
-	int		stop;
+	int		is_end;
 }	t_data;
+
+typedef enum e_action
+{
+	FORK,
+	EAT,
+	SLEEP,
+	THINK,
+	DIED
+}	t_action;
+
 
 //*******INIT data********/
 

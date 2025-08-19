@@ -1,5 +1,4 @@
 #include <pthread.h>
-#include <semaphore.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -7,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-
+#include <sys/time.h>
 typedef struct s_philo
 {
     int				id;
@@ -18,14 +17,18 @@ typedef struct s_philo
 
 
 typedef struct s_data
-{
+{	
+	int					num_philos;
+	int					time_to_die;
+	int					time_to_eat;
+	int					time_to_sleep;
+	int					num_meals;
+	int					start_time;
+	int					is_end;
 	pthread_mutex_t		*forks;
-	int		num_philos;
-	int		time_to_die;
-	int		time_to_eat;
-	int		time_to_sleep;
-	int		num_meals;
-	int		is_end;
+	pthread_mutex_t		action;
+	pthread_mutex_t		runing;
+	//use another mutex you bitch
 }	t_data;
 
 typedef enum e_action

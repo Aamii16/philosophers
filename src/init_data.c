@@ -50,12 +50,12 @@ int	init_data(t_data *data, int ac, char **av)
 		data->num_meals = ft_atoi(av[4]);
 	else
 		data->num_meals = -1;
-	data->is_end = 0;
 	data->forks = malloc(sizeof(pthread_mutex_t) * data->num_philos);
 	while (i < data->num_philos)
 	{
 		pthread_mutex_init(&data->forks[data->num_philos - 1], NULL);
 		i++;
 	}
+	data->is_end = 0;
 	return (1);
 }

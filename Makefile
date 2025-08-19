@@ -1,5 +1,5 @@
 CC = cc
-FLAGS = -Wall -Wextra -g #-Werror
+CFLAGS = -Wall -Wextra -g #-Werror
 LIB = -lc -lpthread
 NAME = philo
 SRC = $(wildcard src/*.c)
@@ -13,16 +13,16 @@ all : $(NAME)
 $(BINDIR):
 	mkdir -p $(BINDIR)
 
-$(BINDIR)/%.o: %.c | $(BINDIR) | $(DEP)
+$(BINDIR)/%.o: %.c $(DEP) | $(BINDIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(NAME): $(OBJ) 
-	$(CC) $^ $(LIB) -o $(NAME)
+$(NAME): $(OBJ) | $(BINDIR)
+	$(CC) $(CFLAGS) $^ $(LIB) -o $(NAME)
 
 re: fclean all
 
 clean:
-	rm -rf $(BINDIR) $(NAME)
+	rm -rf $(BINDIR)
 fclean: clean
 	rm -f $(NAME)
 

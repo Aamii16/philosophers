@@ -4,66 +4,94 @@ int		done_eating(t_philo *philos)
 {
 	t_data	*data;
 	int		i;
-	int		last_meal;
 
+	i = 0;
 	data = philos->data;
 	while (i < data->num_philos)
 	{
-		pthread_mutex_lock(&data->runing);
-		if (philos->meals_eaten < data->num_meals)
+		pthread_mutex_lock(&philos[i].m_meal);
+		if (philos[i].meals_eaten < data->num_meals)
 		{
+			pthread_mutex_unlock(&philos[i].m_meal);
+			pthread_mutex_lock(&data->running);			
 			data->is_end = 1;
-			pthread_mutex_unlock(&data->runing);
-			return (1);
+			pthread_mutex_unlock(&data->running);
+			return (0);
 		}
-		pthread_mutex_unlock(&data->runing);
+		pthread_mutex_unlock(&philos[i].m_meal);
 		i++;
 	}
-	return (0);
+	return (1);
 }
 
-int	runing(t_philo *philos)
+int	running(t_philo *philos)
 {
 	t_data	*data;
 	int		i;
-	int		last_meal;
+	long	since_last_meal;
 
+	i = 0;
 	data = philos->data;
 	while (i < data->num_philos)
 	{
-		last_meal = get_curr_time() - philos->last_meal;
-		pthread_mutex_lock(&data->runing);
-		if (data->time_to_die >= philos->last_meal)
+		pthread_mutex_lock(&philos[i].m_meal);
+		since_last_meal = get_curr_time() - philos[i].last_meal;
+		pthread_mutex_unlock(&philos[i].m_meal);
+		if (since_last_meal >= data->time_to_die / 1000)
 		{
+			pthread_mutex_lock(&data->running);
 			data->is_end = 1;
-			pthread_mutex_unlock(&data->runing);
+			pthread_mutex_unlock(&data->running);
 			action(data, (philos + i)->id, DIED);
 			return (0);
 		}
-		pthread_mutex_unlock(&data->runing);
+		i++;
 	}
 	if (data->num_meals != -1)
 		return (done_eating(philos));
 	return (1);
 }
 
+int	is_end(t_data *data)
+{
+	int	end;
+	
+	pthread_mutex_lock(&data->running);
+	end = data->is_end;
+	pthread_mutex_unlock(&data->running);
+	return (end);
+}
+
 void	*routine(void *arg)
 {
 	t_philo	*philo;
+	t_data	*data;
 
 	philo = (t_philo *)(arg);
+	data = philo->data;
+	if (philo->id % 2 && philo->id == data->num_philos - 1)
+		usleep(1000);
+	else if (philo->id % 2)
+		usleep(500);
+	pthread_mutex_lock(&philo->m_meal);
 	philo->last_meal = get_curr_time();
+	pthread_mutex_unlock(&philo->m_meal);
 	while (1)
 	{
-		if (!runing(philo))
+
+		if (is_end(data))
 			break;
 		eating(philo);
-		if (!runing(philo))
+		if (is_end(data))
 			break;
 		sleeping(philo);
-		if (!runing(philo))
+		if (is_end(data))
 			break;
 		action(philo->data, philo->id, THINK);
+		if (philo->id % 2 && philo->id == data->num_philos - 1)
+			usleep(1000);
+		else if (data->num_philos % 2 && philo->id % 2)
+			usleep(500);
 	}
 	return (NULL);
 }
@@ -71,14 +99,12 @@ void	*routine(void *arg)
 void	*monitoring(void *arg)
 {
 	t_philo	*philos;
-	t_data *data;
 
 	philos = (t_philo *)(arg);
-	data = philos->data;
 	while (1)
 	{
 		usleep(100);
-		if (!runing(philos))
+		if (!running(philos))
 			break ;
 	}
 	return (NULL);
@@ -94,9 +120,8 @@ void	simulation(t_data *data, t_philo *philos, pthread_t *threads)
 	while (++i < philos->data->num_philos)
 		pthread_create(threads + i, NULL, &routine, philos + i);
 	pthread_create(&monitor, NULL, &monitoring, philos);
+	pthread_join(monitor, NULL);
 	i = -1;	
 	while (++i < philos->data->num_philos)
 		pthread_join(threads[i], NULL);
-	pthread_join(monitor, NULL);
 }
-

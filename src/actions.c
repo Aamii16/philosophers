@@ -11,18 +11,23 @@ long int get_curr_time()
 void	action(t_data *data, int id, t_action action)
 {
 	long	curr_time;
+	int		end;
+
 	pthread_mutex_lock(&data->action);
 	curr_time = get_curr_time() - data->start_time;
-	if (action == FORK)
-		printf("%lld %d has taken a fork\n", curr_time, id + 1);
-	if (action == EAT)
-		printf("%lld %d is eating\n", curr_time, id + 1);
-	if (action == SLEEP)
-		printf("%lld %d is sleeping\n", curr_time, id + 1);
-	if (action == THINK)
-		printf("%lld %d is thinking\n", curr_time , id + 1);
+	pthread_mutex_lock(&data->running);
+	end = data->is_end;
+	pthread_mutex_unlock(&data->running);
+	if (!end && action == FORK)
+		printf("%ld %d has taken a fork\n", curr_time, id);
+	if (!end && action == EAT)
+		printf("%ld %d is eating\n", curr_time, id);
+	if (!end && action == SLEEP)
+		printf("%ld %d is sleeping\n", curr_time, id);
+	if (!end && action == THINK)
+		printf("%ld %d is thinking\n", curr_time , id);
 	if (action == DIED)
-		printf("%lld %d died\n", curr_time, id + 1);
+		printf("%ld %d died\n", curr_time, id);
 	pthread_mutex_unlock(&data->action);
 }
 
@@ -53,11 +58,11 @@ void	eating(t_philo *philo)
 		take_forks(philo, data, philo->id, philo->id + 1);		
 	else
 		take_forks(philo, data, philo->id, 0);
-	pthread_mutex_lock(&data->runing);
+	pthread_mutex_lock(&philo->m_meal);
 	philo->last_meal = get_curr_time();
-	pthread_mutex_unlock(&data->runing);
+	pthread_mutex_unlock(&philo->m_meal);
 	action(data, philo->id, EAT);
-	sleep(data->time_to_eat);
+	usleep(data->time_to_eat);
 	pthread_mutex_unlock(data->forks + philo->id);
 	if (philo->id != data->num_philos - 1)
 		pthread_mutex_unlock(data->forks + philo->id + 1);
@@ -65,9 +70,9 @@ void	eating(t_philo *philo)
 		pthread_mutex_unlock(data->forks);
 	if (data->num_meals != -1)
 	{
-		pthread_mutex_lock(&data->runing);
+		pthread_mutex_lock(&philo->m_meal);
 		philo->meals_eaten++;
-		pthread_mutex_unlock(&data->runing);
+		pthread_mutex_unlock(&philo->m_meal);
 	}
 	else
 		philo->meals_eaten++;
@@ -79,5 +84,5 @@ void	sleeping(t_philo *philo)
 
 	data = philo->data;
 	action(data, philo->id, SLEEP);
-	sleep(data->time_to_sleep);
+	usleep(data->time_to_sleep);
 }

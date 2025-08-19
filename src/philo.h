@@ -7,29 +7,32 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/time.h>
+
+typedef struct s_data t_data;
+
 typedef struct s_philo
 {
     int				id;
 	int				meals_eaten;
 	long			last_meal;
+	pthread_mutex_t	m_meal;
 	t_data			*data;
 } 	t_philo;
 
 
-typedef struct s_data
+struct s_data
 {	
 	int					num_philos;
 	int					time_to_die;
 	int					time_to_eat;
 	int					time_to_sleep;
 	int					num_meals;
-	int					start_time;
+	long				start_time;
 	int					is_end;
 	pthread_mutex_t		*forks;
 	pthread_mutex_t		action;
-	pthread_mutex_t		runing;
-	//use another mutex you bitch
-}	t_data;
+	pthread_mutex_t		running;
+};
 
 typedef enum e_action
 {
@@ -43,6 +46,21 @@ typedef enum e_action
 
 //*******INIT data********/
 
-int ft_atoi(char *str);
-void init_philos(t_philo *philos, t_data *data);
-int	init_data(t_data *data, int ac, char **av);
+int 	ft_atoi(char *str);
+void 	init_philos(t_philo *philos, t_data *data);
+int		init_data(t_data *data, int ac, char **av);
+
+long	get_curr_time();
+
+
+void	eating(t_philo *philo);
+void	sleeping(t_philo *philo);
+void	take_forks(t_philo *philo, t_data *data, int left, int right);
+void	action(t_data *data, int id, t_action action);
+
+int		done_eating(t_philo *philos);
+int		running(t_philo *philos);
+int		is_end(t_data *data);
+void	*routine(void *arg);
+void	*monitoring(void *arg);
+void	simulation(t_data *data, t_philo *philos, pthread_t *threads);

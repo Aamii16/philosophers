@@ -1,6 +1,29 @@
 #include "philo.h"
 
 
+void cleanup(t_data *data, t_philo *philos, pthread_t *threads)
+{
+    int i;
+
+    // Destroy philosopher meal mutexes
+    for (i = 0; i < data->num_philos; i++)
+        pthread_mutex_destroy(&philos[i].m_meal);
+
+    // Destroy fork mutexes
+    for (i = 0; i < data->num_philos; i++)
+        pthread_mutex_destroy(&data->forks[i]);
+
+    // Destroy global running mutex
+    pthread_mutex_destroy(&data->running);
+    pthread_mutex_destroy(&data->action);
+
+    // Free allocated memory
+    free(data->forks);
+    free(philos);
+    free(threads);
+    free(data);
+}
+
 int main(int ac, char **av)
 {
 	t_philo	*philos;
@@ -19,7 +42,6 @@ int main(int ac, char **av)
 		return (1);
 	}
 	init_philos(philos, data);
-
 	threads = malloc(data->num_philos * sizeof(pthread_t));
 	if (!threads)
 	{
@@ -27,6 +49,8 @@ int main(int ac, char **av)
 		free(data);
 		return (1);
 	}
+	simulation(data, philos, threads);
+	cleanup(data, philos, threads);
 	return (0);
 }
 

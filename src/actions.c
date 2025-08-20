@@ -1,13 +1,5 @@
 #include "philo.h"
 
-long int get_curr_time()
-{
-	struct timeval	tv;
-
-	gettimeofday(&tv, NULL);
-	return (tv.tv_sec * 1000 + tv.tv_usec / 1000);
-}
-
 void	action(t_data *data, int id, t_action action)
 {
 	long	curr_time;
@@ -35,16 +27,16 @@ void	take_forks(t_philo *philo, t_data *data, int left, int right)
 {
 	if (philo->id % 2)
 	{
-		pthread_mutex_lock(data->forks + left);
+		pthread_mutex_lock(data->forks + left - 1);
 		action(data, philo->id, FORK);
-		pthread_mutex_lock(data->forks + right);
+		pthread_mutex_lock(data->forks + right - 1);
 		action(data, philo->id, FORK);
 	}
 	else
 	{
-		pthread_mutex_lock(data->forks + right);
+		pthread_mutex_lock(data->forks + right -1);
 		action(data, philo->id, FORK);
-		pthread_mutex_lock(data->forks + left);
+		pthread_mutex_lock(data->forks + left - 1);
 		action(data, philo->id, FORK);
 	}
 }
@@ -54,7 +46,7 @@ void	eating(t_philo *philo)
 	t_data	*data;
 
 	data = philo->data;
-	if (philo->id != data->num_philos - 1)
+	if (philo->id != data->num_philos)
 		take_forks(philo, data, philo->id, philo->id + 1);		
 	else
 		take_forks(philo, data, philo->id, 0);
@@ -64,7 +56,7 @@ void	eating(t_philo *philo)
 	action(data, philo->id, EAT);
 	usleep(data->time_to_eat);
 	pthread_mutex_unlock(data->forks + philo->id);
-	if (philo->id != data->num_philos - 1)
+	if (philo->id != data->num_philos)
 		pthread_mutex_unlock(data->forks + philo->id + 1);
 	else
 		pthread_mutex_unlock(data->forks);

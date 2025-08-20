@@ -1,5 +1,12 @@
 #include "philo.h"
 
+long int get_curr_time()
+{
+	struct timeval	tv;
+
+	gettimeofday(&tv, NULL);
+	return (tv.tv_sec * 1000 + tv.tv_usec / 1000);
+}
 
 void cleanup(t_data *data, t_philo *philos, pthread_t *threads)
 {

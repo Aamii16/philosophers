@@ -27,7 +27,7 @@ void init_philos(t_philo *philos, t_data *data)
 	i = 0;
 	while (i < data->num_philos)
 	{
-		philos[i].id = i;
+		philos[i].id = i + 1;
 		philos[i].meals_eaten = 0;
 		philos[i].last_meal = get_curr_time();
 		philos[i].data = data;
@@ -40,19 +40,19 @@ int	init_data(t_data *data, int ac, char **av)
 {
 	int i;
 
-	i = 0;
 	data->num_philos = ft_atoi(av[0]);
 	data->time_to_die = ft_atoi(av[1]) * 1000;
 	data->time_to_eat = ft_atoi(av[2]) * 1000;
 	data->time_to_sleep = ft_atoi(av[3]) * 1000;
-	if (data->num_philos <= 0 || data->time_to_die <= 0 ||
-		data->time_to_eat <= 0 || data->time_to_sleep <= 0)
+	if (data->num_philos <= 0 || data->time_to_die <= 0
+		|| data->time_to_eat <= 0 || data->time_to_sleep <= 0)
 		return (0);
 	if (ac == 6)
 		data->num_meals = ft_atoi(av[4]);
 	else
-		data->num_meals = -1;
+	data->num_meals = -1;
 	data->forks = malloc(sizeof(pthread_mutex_t) * data->num_philos);
+	i = 0;
 	while (i < data->num_philos)
 	{
 		pthread_mutex_init((data->forks + i), NULL);

@@ -13,14 +13,14 @@ int		done_eating(t_philo *philos)
 		if (philos[i].meals_eaten < data->num_meals)
 		{
 			pthread_mutex_unlock(&philos[i].m_meal);
-			pthread_mutex_lock(&data->running);			
-			data->is_end = 1;
-			pthread_mutex_unlock(&data->running);
 			return (0);
 		}
 		pthread_mutex_unlock(&philos[i].m_meal);
 		i++;
 	}
+	pthread_mutex_lock(&data->running);			
+	data->is_end = 1;
+	pthread_mutex_unlock(&data->running);
 	return (1);
 }
 
@@ -69,7 +69,7 @@ void	*routine(void *arg)
 
 	philo = (t_philo *)(arg);
 	data = philo->data;
-	if (philo->id % 2 && philo->id == data->num_philos - 1)
+	if (philo->id % 2 && philo->id == data->num_philos)
 		usleep(1000);
 	else if (philo->id % 2)
 		usleep(500);
@@ -79,6 +79,10 @@ void	*routine(void *arg)
 	while (1)
 	{
 
+		if (philo->id % 2 && philo->id == data->num_philos)
+			usleep(700);
+		else if (data->num_philos % 2 && philo->id % 2)
+			usleep(500);
 		if (is_end(data))
 			break;
 		eating(philo);
@@ -88,10 +92,6 @@ void	*routine(void *arg)
 		if (is_end(data))
 			break;
 		action(philo->data, philo->id, THINK);
-		if (philo->id % 2 && philo->id == data->num_philos - 1)
-			usleep(1000);
-		else if (data->num_philos % 2 && philo->id % 2)
-			usleep(500);
 	}
 	return (NULL);
 }

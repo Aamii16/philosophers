@@ -1,3 +1,6 @@
+#ifndef PHILO_H
+#define PHILO_H
+
 #include <pthread.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -64,3 +67,6 @@ int		is_end(t_data *data);
 void	*routine(void *arg);
 void	*monitoring(void *arg);
 void	simulation(t_data *data, t_philo *philos, pthread_t *threads);
+void	_usleep(int time);
+
+#endif

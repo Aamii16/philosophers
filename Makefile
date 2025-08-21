@@ -1,5 +1,5 @@
 CC = cc
-CFLAGS = -Wall -Wextra -g #-Werror
+CFLAGS = -Wall -Wextra -g #-fsanitize=thread #-Werror
 LIB = -lc -lpthread
 NAME = philo
 SRC = $(wildcard src/*.c)

@@ -13,14 +13,14 @@ int		done_eating(t_philo *philos)
 		if (philos[i].meals_eaten < data->num_meals)
 		{
 			pthread_mutex_unlock(&philos[i].m_meal);
-			pthread_mutex_lock(&data->running);			
-			data->is_end = 1;
-			pthread_mutex_unlock(&data->running);
 			return (0);
 		}
 		pthread_mutex_unlock(&philos[i].m_meal);
 		i++;
 	}
+	pthread_mutex_lock(&data->running);			
+	data->is_end = 1;
+	pthread_mutex_unlock(&data->running);
 	return (1);
 }
 
@@ -37,7 +37,7 @@ int	running(t_philo *philos)
 		pthread_mutex_lock(&philos[i].m_meal);
 		since_last_meal = get_curr_time() - philos[i].last_meal;
 		pthread_mutex_unlock(&philos[i].m_meal);
-		if (since_last_meal >= data->time_to_die / 1000)
+		if (since_last_meal > data->time_to_die)
 		{
 			pthread_mutex_lock(&data->running);
 			data->is_end = 1;
@@ -62,6 +62,7 @@ int	is_end(t_data *data)
 	return (end);
 }
 
+
 void	*routine(void *arg)
 {
 	t_philo	*philo;
@@ -69,16 +70,15 @@ void	*routine(void *arg)
 
 	philo = (t_philo *)(arg);
 	data = philo->data;
-	if (philo->id % 2 && philo->id == data->num_philos - 1)
-		usleep(1000);
-	else if (philo->id % 2)
-		usleep(500);
 	pthread_mutex_lock(&philo->m_meal);
 	philo->last_meal = get_curr_time();
 	pthread_mutex_unlock(&philo->m_meal);
+	if (data->num_philos % 2 && philo->id == data->num_philos - 1)
+		usleep(700);
+	if (philo->id % 2)
+		usleep(500);
 	while (1)
 	{
-
 		if (is_end(data))
 			break;
 		eating(philo);
@@ -88,10 +88,10 @@ void	*routine(void *arg)
 		if (is_end(data))
 			break;
 		action(philo->data, philo->id, THINK);
-		if (philo->id % 2 && philo->id == data->num_philos - 1)
-			usleep(1000);
-		else if (data->num_philos % 2 && philo->id % 2)
-			usleep(500);
+		//if (data->num_philos % 2 && philo->id != data->num_philos - 1)
+		//	usleep(500);
+		//if (data->num_philos % 2 && philo->id % 2)
+		//	usleep(500);
 	}
 	return (NULL);
 }
@@ -101,6 +101,7 @@ void	*monitoring(void *arg)
 	t_philo	*philos;
 
 	philos = (t_philo *)(arg);
+	//usleep(philos->data->time_to_eat);
 	while (1)
 	{
 		usleep(100);

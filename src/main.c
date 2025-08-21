@@ -16,7 +16,6 @@ void cleanup(t_data *data, t_philo *philos, pthread_t *threads)
     // Destroy global running mutex
     pthread_mutex_destroy(&data->running);
     pthread_mutex_destroy(&data->action);
-
     // Free allocated memory
     free(data->forks);
     free(philos);

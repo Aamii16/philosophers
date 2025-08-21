@@ -42,9 +42,9 @@ int	init_data(t_data *data, int ac, char **av)
 
 	i = 0;
 	data->num_philos = ft_atoi(av[0]);
-	data->time_to_die = ft_atoi(av[1]) * 1000;
-	data->time_to_eat = ft_atoi(av[2]) * 1000;
-	data->time_to_sleep = ft_atoi(av[3]) * 1000;
+	data->time_to_die = ft_atoi(av[1]);
+	data->time_to_eat = ft_atoi(av[2]);
+	data->time_to_sleep = ft_atoi(av[3]);
 	if (data->num_philos <= 0 || data->time_to_die <= 0 ||
 		data->time_to_eat <= 0 || data->time_to_sleep <= 0)
 		return (0);

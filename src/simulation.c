@@ -6,7 +6,7 @@
 /*   By: amzahir <amzahir@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/22 04:08:30 by amzahir           #+#    #+#             */
-/*   Updated: 2025/08/22 04:18:36 by amzahir          ###   ########.fr       */
+/*   Updated: 2025/08/22 20:21:16 by amzahir          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,8 +113,14 @@ void	simulation(t_data *data, t_philo *philos, pthread_t *threads)
 	pthread_t	monitor;
 	int			i;
 
-	i = -1;
 	data->start_time = get_curr_time();
+	if (data->num_philos == 1)
+	{
+		pthread_create(threads, NULL, routine, data);
+		pthread_join(*threads, NULL);
+		return ;
+	}
+	i = -1;
 	while (++i < philos->data->num_philos)
 		pthread_create(threads + i, NULL, &routine, philos + i);
 	pthread_create(&monitor, NULL, &monitoring, philos);

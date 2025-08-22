@@ -6,7 +6,7 @@
 /*   By: amzahir <amzahir@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/22 04:08:22 by amzahir           #+#    #+#             */
-/*   Updated: 2025/08/22 04:24:23 by amzahir          ###   ########.fr       */
+/*   Updated: 2025/08/22 20:49:45 by amzahir          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,6 +37,15 @@ void	cleanup(t_data *data, t_philo *philos, pthread_t *threads)
 	free(data);
 }
 
+void	one_philo_case(t_data *data, t_philo *philos)
+{
+	pthread_mutex_lock(&data->forks[0]);
+	action(data, philos->id, FORK);
+	pthread_mutex_unlock(&data->forks[0]);
+	_usleep(data->time_to_die);
+	action(data, philos->id, DIED);
+}
+
 int	main(int ac, char **av)
 {
 	t_philo		*philos;
@@ -44,7 +53,7 @@ int	main(int ac, char **av)
 	pthread_t	*threads;
 
 	data = malloc(sizeof(t_data));
-	if (!data || ac < 4 || ac > 5)
+	if (!data || ac < 5 || ac > 6)
 		return (printf("Error: Invalid arguments.\n"), 1);
 	if (!init_data(data, ac - 1, av + 1))
 		return (1);
@@ -54,8 +63,12 @@ int	main(int ac, char **av)
 		free(data);
 		return (1);
 	}
-	if (init_philos(philos, data, &threads))
+	if (!init_philos(philos, data, &threads))
+		return (cleanup(data, philos, threads), 1);
+	if (data->num_philos > 1)
 		simulation(data, philos, threads);
+	else
+		one_philo_case(data, philos);
 	cleanup(data, philos, threads);
 	return (0);
 }

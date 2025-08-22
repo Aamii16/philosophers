@@ -1,11 +1,11 @@
 CC = cc
-CFLAGS = -Wall -Wextra -Werror #-fsanitize=thread 
+CFLAGS = -Wall -Wextra -Werror
 LIB = -lc -lpthread
 NAME = philo
-SRC = $(wildcard src/*.c)
+SRC = src/actions.c  src/init_data.c  src/philo.c  src/simulation.c  src/utils.c
 BINDIR = bin
 OBJ = $(patsubst src/%.c, $(BINDIR)/%.o, $(SRC))
-DEP = $(wildcard *.h)
+DEP = src/philo.h
 vpath %.c src
 
 all : $(NAME)

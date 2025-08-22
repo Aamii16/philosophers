@@ -6,7 +6,7 @@
 /*   By: amzahir <amzahir@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/22 04:09:47 by amzahir           #+#    #+#             */
-/*   Updated: 2025/08/22 04:14:21 by amzahir          ###   ########.fr       */
+/*   Updated: 2025/08/22 20:12:43 by amzahir          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,7 +64,6 @@ void	eating(t_philo *philo)
 		take_forks(philo, data, philo->id, 0);
 	pthread_mutex_lock(&philo->m_meal);
 	philo->last_meal = get_curr_time();
-	philo->meals_eaten++;
 	pthread_mutex_unlock(&philo->m_meal);
 	action(data, philo->id, EAT);
 	_usleep(data->time_to_eat);
@@ -73,6 +72,14 @@ void	eating(t_philo *philo)
 		pthread_mutex_unlock(data->forks + philo->id + 1);
 	else
 		pthread_mutex_unlock(data->forks);
+	if (data->num_meals != -1)
+	{
+		pthread_mutex_lock(&philo->m_meal);
+		philo->meals_eaten++;
+		pthread_mutex_unlock(&philo->m_meal);
+	}
+	else
+		philo->meals_eaten++;
 }
 
 void	sleeping(t_philo *philo)

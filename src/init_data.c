@@ -6,7 +6,7 @@
 /*   By: amzahir <amzahir@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/22 04:08:36 by amzahir           #+#    #+#             */
-/*   Updated: 2025/08/22 04:15:56 by amzahir          ###   ########.fr       */
+/*   Updated: 2025/08/22 20:47:21 by amzahir          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,10 +25,7 @@ int	ft_atoi(char *str)
 		i++;
 	}
 	if (str[i] != '\0' || result > INT32_MAX)
-	{
-		write(2, "Error: Invalid input string.\n", 30);
 		return (-1);
-	}
 	return ((int)result);
 }
 
@@ -63,7 +60,7 @@ int	init_data(t_data *data, int ac, char **av)
 	data->time_to_sleep = ft_atoi(av[3]);
 	if (data->num_philos <= 0 || data->time_to_die <= 0 || \
 		data->time_to_eat <= 0 || data->time_to_sleep <= 0)
-		return (0);
+		return (write(2, "Error: Invalid input string.\n", 30), 0);
 	if (ac == 5)
 		data->num_meals = ft_atoi(av[4]);
 	else
@@ -74,6 +71,8 @@ int	init_data(t_data *data, int ac, char **av)
 		pthread_mutex_init((data->forks + i), NULL);
 		i++;
 	}
+	pthread_mutex_init(&data->running, NULL);
+	pthread_mutex_init(&data->action, NULL);
 	data->is_end = 0;
 	data->start_time = get_curr_time();
 	return (1);

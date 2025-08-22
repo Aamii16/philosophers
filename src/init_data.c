@@ -1,9 +1,21 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   init_data.c                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: amzahir <amzahir@student.42.fr>            +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/08/22 04:08:36 by amzahir           #+#    #+#             */
+/*   Updated: 2025/08/22 04:15:56 by amzahir          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "philo.h"
 
-int ft_atoi(char *str)
+int	ft_atoi(char *str)
 {
-	int     i;
-	long    result;
+	int		i;
+	long	result;
 
 	result = 0;
 	i = 0;
@@ -20,9 +32,9 @@ int ft_atoi(char *str)
 	return ((int)result);
 }
 
-void init_philos(t_philo *philos, t_data *data)
+int	init_philos(t_philo *philos, t_data *data, pthread_t **threads)
 {
-	int i;
+	int	i;
 
 	i = 0;
 	while (i < data->num_philos)
@@ -34,21 +46,25 @@ void init_philos(t_philo *philos, t_data *data)
 		pthread_mutex_init(&philos[i].m_meal, NULL);
 		i++;
 	}
+	*threads = malloc(data->num_philos * sizeof(pthread_t));
+	if (!*threads)
+		return (0);
+	return (1);
 }
 
 int	init_data(t_data *data, int ac, char **av)
 {
-	int i;
+	int	i;
 
 	i = 0;
 	data->num_philos = ft_atoi(av[0]);
 	data->time_to_die = ft_atoi(av[1]);
 	data->time_to_eat = ft_atoi(av[2]);
 	data->time_to_sleep = ft_atoi(av[3]);
-	if (data->num_philos <= 0 || data->time_to_die <= 0 ||
+	if (data->num_philos <= 0 || data->time_to_die <= 0 || \
 		data->time_to_eat <= 0 || data->time_to_sleep <= 0)
 		return (0);
-	if (ac == 6)
+	if (ac == 5)
 		data->num_meals = ft_atoi(av[4]);
 	else
 		data->num_meals = -1;
@@ -60,8 +76,5 @@ int	init_data(t_data *data, int ac, char **av)
 	}
 	data->is_end = 0;
 	data->start_time = get_curr_time();
-	// debug
-	printf("Philosophers: %d, Time to die: %d, Time to eat: %d, Time to sleep: %d, Meals per philosopher: %d\n",
-		data->num_philos, data->time_to_die, data->time_to_eat, data->time_to_sleep, data->num_meals);
 	return (1);
 }

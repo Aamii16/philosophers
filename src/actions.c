@@ -1,29 +1,17 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   actions.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: amzahir <amzahir@student.42.fr>            +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/08/22 04:09:47 by amzahir           #+#    #+#             */
+/*   Updated: 2025/08/22 04:14:21 by amzahir          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "philo.h"
 
-long int get_curr_time()
-{
-	struct timeval	tv;
-
-	gettimeofday(&tv, NULL);
-	return (tv.tv_sec * 1000 + tv.tv_usec / 1000);
-}
-
-void	_usleep(int time)
-{
-	long	start;
-	long	now;
-	long	diff;
-
-	start = get_curr_time();
-	now = start;
-	diff = 0;
-	while (diff < time)
-	{
-		usleep(100);
-		now = get_curr_time();
-		diff = now - start;
-	}
-}
 void	action(t_data *data, int id, t_action action)
 {
 	long	curr_time;
@@ -41,7 +29,7 @@ void	action(t_data *data, int id, t_action action)
 	if (!end && action == SLEEP)
 		printf("%ld %d is sleeping\n", curr_time, id + 1);
 	if (!end && action == THINK)
-		printf("%ld %d is thinking\n", curr_time , id + 1);
+		printf("%ld %d is thinking\n", curr_time, id + 1);
 	if (action == DIED)
 		printf("%ld %d died\n", curr_time, id + 1);
 	pthread_mutex_unlock(&data->action);
@@ -71,11 +59,12 @@ void	eating(t_philo *philo)
 
 	data = philo->data;
 	if (philo->id != data->num_philos - 1)
-		take_forks(philo, data, philo->id, philo->id + 1);		
+		take_forks(philo, data, philo->id, philo->id + 1);
 	else
 		take_forks(philo, data, philo->id, 0);
 	pthread_mutex_lock(&philo->m_meal);
 	philo->last_meal = get_curr_time();
+	philo->meals_eaten++;
 	pthread_mutex_unlock(&philo->m_meal);
 	action(data, philo->id, EAT);
 	_usleep(data->time_to_eat);
@@ -84,18 +73,6 @@ void	eating(t_philo *philo)
 		pthread_mutex_unlock(data->forks + philo->id + 1);
 	else
 		pthread_mutex_unlock(data->forks);
-	if (data->num_meals != -1)
-	{
-		pthread_mutex_lock(&philo->m_meal);
-		philo->meals_eaten++;
-		pthread_mutex_unlock(&philo->m_meal);
-	}
-	else
-		philo->meals_eaten++;
-}
-long max(long a, long b)
-{
-	return (a > b) ? a : b;
 }
 
 void	sleeping(t_philo *philo)
@@ -104,11 +81,11 @@ void	sleeping(t_philo *philo)
 	long	time;
 
 	data = philo->data;
-	action(data, philo->id, SLEEP);
 	if (data->num_philos % 2)
 	{
 		pthread_mutex_lock(&philo->m_meal);
-		time = max((philo->data->time_to_die - (get_curr_time() - philo->last_meal)),philo->data->time_to_sleep);
+		time = max((philo->data->time_to_die - (get_curr_time() \
+			- philo->last_meal)), philo->data->time_to_sleep);
 		pthread_mutex_unlock(&philo->m_meal);
 		_usleep(time);
 	}
